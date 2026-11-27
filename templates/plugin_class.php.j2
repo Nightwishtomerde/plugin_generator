@@ -1,0 +1,20 @@
+<?php
+
+/**
+ * {{ description }}
+ */
+class {{ name }} extends StudIPPlugin implements {{ plugin_type }}
+{
+    public function __construct()
+    {
+        parent::__construct();
+    }
+{% if with_page %}
+    public function perform($unconsumed_path)
+    {
+        $dispatcher = new Trails_Dispatcher(__DIR__ . '/controllers', rtrim(PluginEngine::getURL($this), '/'), 'page');
+        $dispatcher->current_plugin = $this;
+        $dispatcher->dispatch($unconsumed_path);
+    }
+{% endif %}
+}
