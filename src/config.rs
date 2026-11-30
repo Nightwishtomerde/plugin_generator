@@ -56,8 +56,11 @@ pub struct PluginConfig {
 }
 
 impl PluginConfig {
-    /// PHP class names must start with a letter or `_`.
-    /// The remaining characters can also include digits.
+    /// Checks that the name is a valid plugin class name.
+    ///
+    /// Project rules (stricter than PHP itself):
+    /// - The first character must be an ASCII letter (a leading `_` is not allowed).
+    /// - The remaining characters can be ASCII letters, digits, or `_`.
     pub fn is_valid_php_identifier(name: &str) -> bool {
         // Turn the string into an iterator over its characters.
         let mut characters = name.chars();
@@ -67,15 +70,35 @@ impl PluginConfig {
             return false;
         };
 
-        // A PHP identifier cannot start with a number or punctuation.
-        let first_character_is_valid =
-            first_character.is_ascii_alphabetic() || first_character == '_';
+        // A leading digit or underscore is rejected by project rule.
+        let first_character_is_valid = first_character.is_ascii_alphabetic();
 
         // `all` checks every remaining character and is true only if each one is allowed.
-        let other_characters_are_valid =
-            characters.all(|character| character.is_ascii_alphanumeric() || character == '_');
+        let other_characters_are_valid = characters.all(|character| character.is_ascii_alphanumeric() || character == '_');
 
         // The full name is valid only when both checks passed.
         first_character_is_valid && other_characters_are_valid
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn accepts_valid_identifiers() {
+        assert!(PluginConfig::is_valid_php_identifier("MyPlugin"));
+        assert!(PluginConfig::is_valid_php_identifier("_MyPlugin"));
+        assert!(PluginConfig::is_valid_php_identifier("Plugin2"));
+        assert!(PluginConfig::is_valid_php_identifier("my_plugin"));
+    }
+
+    #[test]
+    fn rejects_invalid_identifiers() {
+        assert!(!PluginConfig::is_valid_php_identifier(""));
+        assert!(!PluginConfig::is_valid_php_identifier("2Plugin"));
+        assert!(!PluginConfig::is_valid_php_identifier("my-plugin"));
+        assert!(!PluginConfig::is_valid_php_identifier("my plugin"));
+        assert!(!PluginConfig::is_valid_php_identifier("Größe"));
     }
 }
