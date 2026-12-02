@@ -50,6 +50,8 @@ pub fn render(template_name: &str, config: &PluginConfig) -> Result<String, Box<
         min_studip_version => config.min_studip_version.as_deref(),
         max_studip_version => config.max_studip_version.as_deref(),
         plugin_type => config.plugin_type.php_interface(),
+        is_autoloader => config.is_autoloader,
         with_page => config.with_page,
+        
     })?)
 }

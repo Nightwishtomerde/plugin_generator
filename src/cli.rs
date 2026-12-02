@@ -40,6 +40,7 @@ pub fn parse_args() -> Result<PluginConfig, Box<dyn Error>> {
     let mut max_studip_version: Option<Option<String>> = None;
     let mut with_page = None;
     let mut with_migration = None;
+    let mut is_autoloader = None;
 
     // Use the current directory as the default output location.
     let mut output = PathBuf::from(".");
@@ -49,6 +50,7 @@ pub fn parse_args() -> Result<PluginConfig, Box<dyn Error>> {
 
     // Unless the flag is present, actually create the files.
     let mut dry_run = false;
+
 
     // Read options one at a time. The `match` below decides what each option means.
     while let Some(arg) = args.next() {
@@ -82,6 +84,8 @@ pub fn parse_args() -> Result<PluginConfig, Box<dyn Error>> {
             "--no-page" => with_page = Some(false),
             "--migration" => with_migration = Some(true),
             "--no-migration" => with_migration = Some(false),
+            "--autoloader" => is_autoloader = Some(true),
+            "--no-autoloader" => is_autoloader = Some(false),
 
             // `ok_or` turns a missing next argument into a readable error.
             // `?` returns that error immediately from this function.
@@ -102,7 +106,7 @@ pub fn parse_args() -> Result<PluginConfig, Box<dyn Error>> {
             // Print help and exit without starting the wizard.
             "--help" | "-h" => {
                 println!(
-                    "Usage: plugin_generator new [--name NAME] [--description TEXT] [--origin ORIGIN] [--type system|standard] [--min-version VERSION|--no-min-version] [--max-version VERSION|--no-max-version] [--page|--no-page] [--migration|--no-migration] [--output DIR] [--template-dir DIR] [--dry-run]"
+                    "Usage: plugin_generator new [--name NAME] [--description TEXT] [--origin ORIGIN] [--type system|standard] [--min-version VERSION|--no-min-version] [--max-version VERSION|--no-max-version] [--page|--no-page] [--migration|--no-migration] [--autoloader|--no-autoloader] [--output DIR] [--template-dir DIR] [--dry-run]"
                 );
                 std::process::exit(0);
             }
@@ -132,7 +136,8 @@ pub fn parse_args() -> Result<PluginConfig, Box<dyn Error>> {
         || min_studip_version.is_none()
         || max_studip_version.is_none()
         || with_page.is_none()
-        || with_migration.is_none();
+        || with_migration.is_none()
+        || is_autoloader.is_none();
 
     // `match` uses the command-line value when present, otherwise it opens a prompt.
     // `Text` is the text-entry widget provided by the `inquire` crate.
@@ -192,6 +197,16 @@ pub fn parse_args() -> Result<PluginConfig, Box<dyn Error>> {
         None => ask_for_version("Set a maximum Stud.IP version?", "Maximum Stud.IP version:")?,
     };
 
+    // Should add an StudipAutoloader to the generated plugin class.
+    let is_autoloader = match is_autoloader {
+        Some(value) => value,
+        None => Confirm::new("Add StudipAutoloader to the plugin class?")
+            .with_default(false)
+            .prompt()?,
+    };
+
+
+
     // If either component choice is missing, show one checklist for both options.
     let selected_components = if with_page.is_none() || with_migration.is_none() {
         MultiSelect::new(
@@ -236,6 +251,7 @@ pub fn parse_args() -> Result<PluginConfig, Box<dyn Error>> {
         plugin_type,
         with_page,
         with_migration,
+        is_autoloader,
         output,
         template_folder,
         dry_run,

@@ -8,6 +8,10 @@ class {{ name }} extends StudIPPlugin implements {{ plugin_type }}
     public function __construct()
     {
         parent::__construct();
+    {% if is_autoloader %}
+        StudipAutoloader::addAutoloadPath(__DIR__ . '/classes/');
+    {% endif %}
+
     }
 {% if with_page %}
     public function perform($unconsumed_path)

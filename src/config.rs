@@ -53,6 +53,10 @@ pub struct PluginConfig {
     pub template_folder: PathBuf,
     /// `true` means show the plan but do not write any files.
     pub dry_run: bool,
+
+    //new 
+    /// Should add an StudipAutoloader to the generated plugin class.
+    pub is_autoloader: bool,
 }
 
 impl PluginConfig {
