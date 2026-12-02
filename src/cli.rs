@@ -43,8 +43,8 @@ pub fn parse_args() -> Result<PluginConfig, Box<dyn Error>> {
     let mut is_autoloader = None;
     let mut is_bindtextdomain = None;
 
-    // Use the current directory as the default output location.
-    let mut output = PathBuf::from(".");
+    // Keep generated plugins together in one clearly named folder by default.
+    let mut output = PathBuf::from("generated_plugins");
 
     // Find the templates beside the executable, or use ./templates in development.
     let mut template_folder = default_template_folder();
