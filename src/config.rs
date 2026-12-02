@@ -57,6 +57,8 @@ pub struct PluginConfig {
     //new 
     /// Should add an StudipAutoloader to the generated plugin class.
     pub is_autoloader: bool,
+    /// Should add an bindtextdomain to the generated plugin class.
+    pub is_bindtextdomain: bool,
 }
 
 impl PluginConfig {

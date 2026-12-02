@@ -11,7 +11,9 @@ class {{ name }} extends StudIPPlugin implements {{ plugin_type }}
     {% if is_autoloader %}
         StudipAutoloader::addAutoloadPath(__DIR__ . '/classes/');
     {% endif %}
-
+    {% if is_bindtextdomain %}
+        bindtextdomain('{{ name }}', __DIR__ . '/locale/');
+    {% endif %}
     }
 {% if with_page %}
     public function perform($unconsumed_path)

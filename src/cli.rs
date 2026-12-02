@@ -41,6 +41,7 @@ pub fn parse_args() -> Result<PluginConfig, Box<dyn Error>> {
     let mut with_page = None;
     let mut with_migration = None;
     let mut is_autoloader = None;
+    let mut is_bindtextdomain = None;
 
     // Use the current directory as the default output location.
     let mut output = PathBuf::from(".");
@@ -86,6 +87,8 @@ pub fn parse_args() -> Result<PluginConfig, Box<dyn Error>> {
             "--no-migration" => with_migration = Some(false),
             "--autoloader" => is_autoloader = Some(true),
             "--no-autoloader" => is_autoloader = Some(false),
+            "--bindtextdomain" => is_bindtextdomain = Some(true),
+            "--no-bindtextdomain" => is_bindtextdomain = Some(false),
 
             // `ok_or` turns a missing next argument into a readable error.
             // `?` returns that error immediately from this function.
@@ -106,7 +109,20 @@ pub fn parse_args() -> Result<PluginConfig, Box<dyn Error>> {
             // Print help and exit without starting the wizard.
             "--help" | "-h" => {
                 println!(
-                    "Usage: plugin_generator new [--name NAME] [--description TEXT] [--origin ORIGIN] [--type system|standard] [--min-version VERSION|--no-min-version] [--max-version VERSION|--no-max-version] [--page|--no-page] [--migration|--no-migration] [--autoloader|--no-autoloader] [--output DIR] [--template-dir DIR] [--dry-run]"
+                    "Usage: plugin_generator new 
+                    [--name NAME] 
+                    [--description TEXT] 
+                    [--origin ORIGIN] 
+                    [--type system|standard] 
+                    [--min-version VERSION|--no-min-version] 
+                    [--max-version VERSION|--no-max-version] 
+                    [--page|--no-page] 
+                    [--migration|--no-migration] 
+                    [--autoloader|--no-autoloader] 
+                    [--bindtextdomain|--no-bindtextdomain]
+                    [--output DIR] 
+                    [--template-dir DIR] 
+                    [--dry-run]"
                 );
                 std::process::exit(0);
             }
@@ -137,6 +153,7 @@ pub fn parse_args() -> Result<PluginConfig, Box<dyn Error>> {
         || max_studip_version.is_none()
         || with_page.is_none()
         || with_migration.is_none()
+        || is_bindtextdomain.is_none()
         || is_autoloader.is_none();
 
     // `match` uses the command-line value when present, otherwise it opens a prompt.
@@ -205,6 +222,13 @@ pub fn parse_args() -> Result<PluginConfig, Box<dyn Error>> {
             .prompt()?,
     };
 
+    // Should add an bindtextdomain to the generated plugin class.
+    let is_bindtextdomain = match is_bindtextdomain {
+        Some(value) => value,
+        None => Confirm::new("Add bindtextdomain to the plugin class?")
+            .with_default(false)
+            .prompt()?,
+    };
 
 
     // If either component choice is missing, show one checklist for both options.
@@ -252,6 +276,7 @@ pub fn parse_args() -> Result<PluginConfig, Box<dyn Error>> {
         with_page,
         with_migration,
         is_autoloader,
+        is_bindtextdomain,
         output,
         template_folder,
         dry_run,
