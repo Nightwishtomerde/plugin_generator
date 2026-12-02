@@ -8,14 +8,15 @@ class {{ name }} extends StudIPPlugin implements {{ plugin_type }}
     public function __construct()
     {
         parent::__construct();
-    {% if is_autoloader %}
+
+{% if is_autoloader %}
         StudipAutoloader::addAutoloadPath(__DIR__ . '/classes/');
-    {% endif %}
-    {% if is_bindtextdomain %}
+{% endif %}{% if is_bindtextdomain %}
         bindtextdomain('{{ name }}', __DIR__ . '/locale/');
-    {% endif %}
+{% endif %}
     }
 {% if with_page %}
+
     public function perform($unconsumed_path)
     {
         $dispatcher = new Trails_Dispatcher(__DIR__ . '/controllers', rtrim(PluginEngine::getURL($this), '/'), 'page');

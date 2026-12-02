@@ -36,6 +36,13 @@ pub fn render(template_name: &str, config: &PluginConfig) -> Result<String, Box<
 
     // MiniJinja's Environment parses and renders the text that was read from disk.
     let mut env = Environment::new();
+    let syntax = env
+        .syntax()
+        .to_builder()
+        .trim_blocks(true)
+        .lstrip_blocks(true)
+        .build()?;
+    env.set_syntax(syntax);
     env.add_template(template_name, &template_source)?;
 
     // Find the requested template by name, e.g. "manifest" or "plugin_class".
