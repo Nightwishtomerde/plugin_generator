@@ -1,0 +1,30 @@
+name: CI
+
+# Run on every push to main and on every pull request.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      # Download the repository code onto the runner.
+      - uses: actions/checkout@v5
+
+      # The project uses edition 2024, which needs Rust 1.85 or newer.
+      - name: Update Rust toolchain
+        run: rustup update stable
+
+      # Fail if the code is not formatted with rustfmt.
+      - name: Check formatting
+        run: cargo fmt --check
+
+      # Static analysis; warnings are not treated as errors yet.
+      - name: Clippy
+        run: cargo clippy --all-targets
+
+      # Run all unit and integration tests.
+      - name: Test
+        run: cargo test
