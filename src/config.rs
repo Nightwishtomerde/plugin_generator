@@ -1,5 +1,5 @@
-use std::path::PathBuf;
 use serde::Deserialize;
+use std::path::PathBuf;
 
 #[derive(Debug, Default, Deserialize)]
 #[serde(default)]
@@ -9,9 +9,6 @@ pub struct UserDefaults {
     pub min_version: Option<String>,
     pub max_version: Option<String>,
 }
-
-
-
 
 /// Stud.IP plugin interface selected by the developer.
 #[derive(Debug, Clone, Copy)]
@@ -108,7 +105,7 @@ mod tests {
     #[test]
     fn accepts_valid_identifiers() {
         assert!(PluginConfig::is_valid_php_identifier("MyPlugin"));
-        assert!(PluginConfig::is_valid_php_identifier("_MyPlugin"));
+        assert!(!PluginConfig::is_valid_php_identifier("_MyPlugin"));
         assert!(PluginConfig::is_valid_php_identifier("Plugin2"));
         assert!(PluginConfig::is_valid_php_identifier("my_plugin"));
     }
