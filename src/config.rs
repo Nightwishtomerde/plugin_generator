@@ -1,4 +1,17 @@
 use std::path::PathBuf;
+use serde::Deserialize;
+
+#[derive(Debug, Default, Deserialize)]
+#[serde(default)]
+pub struct UserDefaults {
+    pub origin: Option<String>,
+    pub output: Option<PathBuf>,
+    pub min_version: Option<String>,
+    pub max_version: Option<String>,
+}
+
+
+
 
 /// Stud.IP plugin interface selected by the developer.
 #[derive(Debug, Clone, Copy)]
