@@ -1,8 +1,24 @@
-use crate::config::{PluginConfig, PluginType};
+use crate::config::{PluginConfig, PluginType, UserDefaults};
 use inquire::{Confirm, MultiSelect, Select, Text};
 use std::env;
 use std::error::Error;
 use std::path::PathBuf;
+use std::fs;
+
+fn load_user_defaults() -> Result<UserDefaults, Box<dyn Error>> {
+    let path = env::current_exe()?
+        .parent()
+        .ok_or("Cannot determine executable directory")?
+        .join("config.toml");
+
+    if !path.exists() {
+        return Ok(UserDefaults::default());
+    }
+
+    let contents = fs::read_to_string(&path)?;
+    let defaults: UserDefaults = toml::from_str(&contents)?;
+    Ok(defaults)
+}
 
 /// Find the default external template folder.
 ///
@@ -26,6 +42,8 @@ fn default_template_folder() -> PathBuf {
 ///
 /// The `Result` return type allows input errors and user cancellation to stop generation.
 pub fn parse_args() -> Result<PluginConfig, Box<dyn Error>> {
+    let defaults = load_user_defaults()?;
+
     // `env::args()` includes the program name as its first item.
     // `skip(1)` ignores that item and leaves only what the user typed.
     let mut args = env::args().skip(1);
@@ -33,7 +51,7 @@ pub fn parse_args() -> Result<PluginConfig, Box<dyn Error>> {
     // `None` means the user has not supplied that value yet.
     let mut name = None;
     let mut description = None;
-    let mut origin = None;
+    let mut cli_origin = None;
     let mut plugin_type = None;
     // Outer None means unanswered; Some(None) means explicitly no version.
     let mut min_studip_version: Option<Option<String>> = None;
@@ -43,8 +61,8 @@ pub fn parse_args() -> Result<PluginConfig, Box<dyn Error>> {
     let mut is_autoloader = None;
     let mut is_bindtextdomain = None;
 
-    // Keep generated plugins together in one clearly named folder by default.
-    let mut output = PathBuf::from("generated_plugins");
+    // CLI values override config-file defaults.
+    let mut cli_output = None;
 
     // Find the templates beside the executable, or use ./templates in development.
     let mut template_folder = default_template_folder();
@@ -62,7 +80,7 @@ pub fn parse_args() -> Result<PluginConfig, Box<dyn Error>> {
             // These options take a value immediately after the option itself.
             "--name" | "-n" => name = args.next(),
             "--description" | "-d" => description = args.next(),
-            "--origin" => origin = args.next(),
+            "--origin" => cli_origin = args.next(),
             "--type" => {
                 let type_name = args.next().ok_or("--type requires system or standard")?;
                 plugin_type = Some(
@@ -94,7 +112,7 @@ pub fn parse_args() -> Result<PluginConfig, Box<dyn Error>> {
             // `?` returns that error immediately from this function.
             "--output" | "-o" => {
                 let folder = args.next().ok_or("--output requires a directory")?;
-                output = PathBuf::from(folder);
+                cli_output = Some(PathBuf::from(folder));
             }
 
             // This option lets the user keep templates somewhere other than the default folder.
@@ -143,11 +161,19 @@ pub fn parse_args() -> Result<PluginConfig, Box<dyn Error>> {
         }
     }
 
+    // Priority: CLI value, config file, then built-in default.
+    let output = cli_output
+        .or(defaults.output)
+        .ok_or("Output directory is missing: set `output` in config.toml or pass --output")?;
+    let origin_default = defaults.origin;
+
+    
+
     // Remember whether any answer is missing. The wizard asks for missing values
     // and later shows a final confirmation only when interactive input was needed.
     let interactive = name.is_none()
         || description.is_none()
-        || origin.is_none()
+        || cli_origin.is_none()
         || plugin_type.is_none()
         || min_studip_version.is_none()
         || max_studip_version.is_none()
@@ -185,10 +211,16 @@ pub fn parse_args() -> Result<PluginConfig, Box<dyn Error>> {
         description
     };
 
-    // Ask for origin only if --origin was not supplied; Enter keeps data-quest.
-    let origin = match origin {
+    // A configured origin is shown as the prompt suggestion; an explicit CLI
+    // value takes precedence over both the config and the built-in default.
+    let origin = match cli_origin {
         Some(value) => value,
-        None => Text::new("Origin:").with_default("data-quest").prompt()?,
+        None => {
+            let origin_default = origin_default.ok_or(
+                "Origin is missing: set `origin` in config.toml or pass --origin",
+            )?;
+            Text::new("Origin:").with_default(&origin_default).prompt()?
+        }
     };
 
     // Ask which Stud.IP interface the main class should implement.
@@ -206,12 +238,24 @@ pub fn parse_args() -> Result<PluginConfig, Box<dyn Error>> {
 
     // The minimum and maximum version questions are independent.
     let min_studip_version = match min_studip_version {
-        Some(value) => value,
-        None => ask_for_version("Set a minimum Stud.IP version?", "Minimum Stud.IP version:")?,
+        Some(cli_value) => cli_value,
+        None => match defaults.min_version {
+            Some(value) => Some(value),
+            None => ask_for_version(
+                "Set a minimum Stud.IP version?",
+                "Minimum Stud.IP version:"
+            )?,
+        },
     };
     let max_studip_version = match max_studip_version {
-        Some(value) => value,
-        None => ask_for_version("Set a maximum Stud.IP version?", "Maximum Stud.IP version:")?,
+        Some(cli_value) => cli_value,
+        None => match defaults.max_version {
+            Some(value) => Some(value),
+            None => ask_for_version(
+                "Set a maximum Stud.IP version?",
+                "Maximum Stud.IP version:"
+            )?,
+        },
     };
 
     // Should add an StudipAutoloader to the generated plugin class.

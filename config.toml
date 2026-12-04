@@ -1,0 +1,4 @@
+origin = "data-quest"
+output = "generated_plugins"
+min_version = "5.0"
+max_version = "6.4"
