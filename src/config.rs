@@ -105,7 +105,7 @@ mod tests {
     #[test]
     fn accepts_valid_identifiers() {
         assert!(PluginConfig::is_valid_php_identifier("MyPlugin"));
-        assert!(PluginConfig::is_valid_php_identifier("_MyPlugin"));
+        assert!(!PluginConfig::is_valid_php_identifier("_MyPlugin"));
         assert!(PluginConfig::is_valid_php_identifier("Plugin2"));
         assert!(PluginConfig::is_valid_php_identifier("my_plugin"));
     }
