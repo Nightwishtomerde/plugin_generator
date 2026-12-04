@@ -2,8 +2,8 @@ use crate::config::{PluginConfig, PluginType, UserDefaults};
 use inquire::{Confirm, MultiSelect, Select, Text};
 use std::env;
 use std::error::Error;
-use std::path::PathBuf;
 use std::fs;
+use std::path::PathBuf;
 
 fn load_user_defaults() -> Result<UserDefaults, Box<dyn Error>> {
     let path = env::current_exe()?
@@ -166,8 +166,6 @@ pub fn parse_args() -> Result<PluginConfig, Box<dyn Error>> {
         .ok_or("Output directory is missing: set `output` in config.toml or pass --output")?;
     let origin_default = defaults.origin;
 
-    
-
     // Remember whether any answer is missing. The wizard asks for missing values
     // and later shows a final confirmation only when interactive input was needed.
     let interactive = name.is_none()
@@ -215,10 +213,11 @@ pub fn parse_args() -> Result<PluginConfig, Box<dyn Error>> {
     let origin = match cli_origin {
         Some(value) => value,
         None => {
-            let origin_default = origin_default.ok_or(
-                "Origin is missing: set `origin` in config.toml or pass --origin",
-            )?;
-            Text::new("Origin:").with_default(&origin_default).prompt()?
+            let origin_default = origin_default
+                .ok_or("Origin is missing: set `origin` in config.toml or pass --origin")?;
+            Text::new("Origin:")
+                .with_default(&origin_default)
+                .prompt()?
         }
     };
 
@@ -240,20 +239,14 @@ pub fn parse_args() -> Result<PluginConfig, Box<dyn Error>> {
         Some(cli_value) => cli_value,
         None => match defaults.min_version {
             Some(value) => Some(value),
-            None => ask_for_version(
-                "Set a minimum Stud.IP version?",
-                "Minimum Stud.IP version:"
-            )?,
+            None => ask_for_version("Set a minimum Stud.IP version?", "Minimum Stud.IP version:")?,
         },
     };
     let max_studip_version = match max_studip_version {
         Some(cli_value) => cli_value,
         None => match defaults.max_version {
             Some(value) => Some(value),
-            None => ask_for_version(
-                "Set a maximum Stud.IP version?",
-                "Maximum Stud.IP version:"
-            )?,
+            None => ask_for_version("Set a maximum Stud.IP version?", "Maximum Stud.IP version:")?,
         },
     };
 
