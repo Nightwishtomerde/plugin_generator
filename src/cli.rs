@@ -70,7 +70,6 @@ pub fn parse_args() -> Result<PluginConfig, Box<dyn Error>> {
     // Unless the flag is present, actually create the files.
     let mut dry_run = false;
 
-
     // Read options one at a time. The `match` below decides what each option means.
     while let Some(arg) = args.next() {
         match arg.as_str() {
@@ -273,7 +272,6 @@ pub fn parse_args() -> Result<PluginConfig, Box<dyn Error>> {
             .with_default(false)
             .prompt()?,
     };
-
 
     // If either component choice is missing, show one checklist for both options.
     let selected_components = if with_page.is_none() || with_migration.is_none() {

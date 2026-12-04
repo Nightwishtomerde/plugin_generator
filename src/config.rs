@@ -67,7 +67,7 @@ pub struct PluginConfig {
     /// `true` means show the plan but do not write any files.
     pub dry_run: bool,
 
-    //new 
+    //new
     /// Should add an StudipAutoloader to the generated plugin class.
     pub is_autoloader: bool,
     /// Should add an bindtextdomain to the generated plugin class.
@@ -93,7 +93,8 @@ impl PluginConfig {
         let first_character_is_valid = first_character.is_ascii_alphabetic();
 
         // `all` checks every remaining character and is true only if each one is allowed.
-        let other_characters_are_valid = characters.all(|character| character.is_ascii_alphanumeric() || character == '_');
+        let other_characters_are_valid =
+            characters.all(|character| character.is_ascii_alphanumeric() || character == '_');
 
         // The full name is valid only when both checks passed.
         first_character_is_valid && other_characters_are_valid

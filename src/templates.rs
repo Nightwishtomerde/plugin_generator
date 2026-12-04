@@ -60,6 +60,6 @@ pub fn render(template_name: &str, config: &PluginConfig) -> Result<String, Box<
         is_autoloader => config.is_autoloader,
         is_bindtextdomain => config.is_bindtextdomain,
         with_page => config.with_page,
-        
+
     })?)
 }
