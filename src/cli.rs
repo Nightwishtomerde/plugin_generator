@@ -5,6 +5,32 @@ use std::error::Error;
 use std::fs;
 use std::path::PathBuf;
 
+#[derive(Clone, Copy)]
+enum YesNoChoice {
+    Yes,
+    No,
+}
+
+impl std::fmt::Display for YesNoChoice {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_> ) -> std::fmt::Result {
+        f.write_str(match self {
+            Self::Yes => "Yes",
+            Self::No => "No",
+        })
+    }
+}
+fn ask_yes_no(question: &str) -> Result<bool, Box<dyn Error>> {
+    let choice = Select::new(
+        question,
+        vec![YesNoChoice::Yes, YesNoChoice::No],
+    )
+    .with_starting_cursor(0)
+    .prompt()?;
+
+    Ok(matches!(choice, YesNoChoice::Yes))
+}
+
+
 fn load_user_defaults() -> Result<UserDefaults, Box<dyn Error>> {
     let path = env::current_exe()?
         .parent()
@@ -253,17 +279,18 @@ pub fn parse_args() -> Result<PluginConfig, Box<dyn Error>> {
     // Should add an StudipAutoloader to the generated plugin class.
     let is_autoloader = match is_autoloader {
         Some(value) => value,
-        None => Confirm::new("Add StudipAutoloader to the plugin class?")
-            .with_default(false)
-            .prompt()?,
+            None => ask_yes_no("Add StudipAutoloader to the plugin class?")?
+        // None => Confirm::new("Add StudipAutoloader to the plugin class?")
+        //     .with_default(false)
+        //     .prompt()?,
     };
 
     // Should add an bindtextdomain to the generated plugin class.
     let is_bindtextdomain = match is_bindtextdomain {
         Some(value) => value,
-        None => Confirm::new("Add bindtextdomain to the plugin class?")
-            .with_default(false)
-            .prompt()?,
+        None => ask_yes_no("Add bindtextdomain to the plugin class?")?
+            // .with_default(false)
+            // .prompt()?,
     };
 
     // If either component choice is missing, show one checklist for both options.
@@ -293,9 +320,9 @@ pub fn parse_args() -> Result<PluginConfig, Box<dyn Error>> {
 
     // Only ask for confirmation in the wizard; fully supplied CLI arguments need no prompt.
     if interactive
-        && !Confirm::new("Generate this plugin?")
-            .with_default(true)
-            .prompt()?
+        && !ask_yes_no("Generate this plugin?")?
+            // .with_default(true)
+            // .prompt()?
     {
         return Err("Generation cancelled".into());
     }
